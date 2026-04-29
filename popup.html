@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyPassword</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- Giriş Ekranı -->
+  <div id="loginScreen" class="screen">
+    <div class="container">
+      <h1>🔐 MyPassword</h1>
+      <p class="subtitle">Şifre Yöneticisi</p>
+      <div class="form-group">
+        <label for="loginPassword">Şifre:</label>
+        <input type="password" id="loginPassword" placeholder="Şifrenizi girin" autocomplete="off">
+        <button id="loginBtn" class="btn btn-primary">Giriş Yap</button>
+        <p id="loginError" class="error-message"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ana Ekran -->
+  <div id="mainScreen" class="screen hidden">
+    <div class="header">
+      <h2>🔐 Şifrelerim</h2>
+      <div class="header-actions">
+        <button id="addPasswordBtn" class="btn-icon" title="Yeni Şifre Ekle">➕</button>
+        <button id="settingsBtn" class="btn-icon" title="Ayarlar">⚙️</button>
+        <button id="logoutBtn" class="btn-icon" title="Çıkış">🚪</button>
+      </div>
+    </div>
+    
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="🔍 Şifre ara...">
+    </div>
+
+    <div id="passwordList" class="password-list">
+      <!-- Şifreler buraya dinamik olarak eklenecek -->
+    </div>
+
+    <div id="emptyState" class="empty-state">
+      <p>Henüz kayıtlı şifre yok.</p>
+      <p>Yeni şifre eklemek için ➕ butonuna tıklayın.</p>
+    </div>
+  </div>
+
+  <!-- Şifre Ekleme/Düzenleme Modal -->
+  <div id="passwordModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Yeni Şifre Ekle</h3>
+        <button id="closeModal" class="btn-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="siteName">Site Adı:</label>
+          <input type="text" id="siteName" placeholder="örn: Gmail, Facebook">
+        </div>
+        <div class="form-group">
+          <label for="siteUrl">Site URL:</label>
+          <input type="text" id="siteUrl" placeholder="https://example.com">
+          <button id="getCurrentPageBtn" class="btn-small">Mevcut Sayfayı Kullan</button>
+        </div>
+        <div class="form-group">
+          <label for="username">Kullanıcı Adı/E-posta:</label>
+          <input type="text" id="username" placeholder="kullanici@example.com">
+        </div>
+        <div class="form-group">
+          <label for="password">Şifre:</label>
+          <div class="password-input-group">
+            <input type="password" id="password" placeholder="Şifre">
+            <button id="generatePasswordBtn" class="btn-small">Rastgele Oluştur</button>
+            <button id="togglePasswordVisibility" class="btn-icon-small">👁️</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="notes">Notlar:</label>
+          <textarea id="notes" rows="3" placeholder="İsteğe bağlı notlar..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelBtn" class="btn btn-secondary">İptal</button>
+        <button id="savePasswordBtn" class="btn btn-primary">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Şifre Detay Modal -->
+  <div id="passwordDetailModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="detailTitle">Şifre Detayları</h3>
+        <button id="closeDetailModal" class="btn-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-item">
+          <label>Site Adı:</label>
+          <span id="detailSiteName"></span>
+        </div>
+        <div class="detail-item">
+          <label>URL:</label>
+          <span id="detailUrl"></span>
+        </div>
+        <div class="detail-item">
+          <label>Kullanıcı Adı:</label>
+          <div class="copyable-field">
+            <span id="detailUsername"></span>
+            <button class="btn-copy" data-copy="username">📋</button>
+          </div>
+        </div>
+        <div class="detail-item">
+          <label>Şifre:</label>
+          <div class="copyable-field">
+            <input type="password" id="detailPassword" readonly>
+            <button id="toggleDetailPassword" class="btn-icon-small">👁️</button>
+            <button class="btn-copy" data-copy="password">📋</button>
+          </div>
+        </div>
+        <div class="detail-item">
+          <label>Notlar:</label>
+          <span id="detailNotes"></span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="editPasswordBtn" class="btn btn-secondary">Düzenle</button>
+        <button id="deletePasswordBtn" class="btn btn-danger">Sil</button>
+        <button id="closeDetailBtn" class="btn btn-primary">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ayarlar Modal -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>⚙️ Ayarlar</h3>
+        <button id="closeSettingsModal" class="btn-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="currentPassword">Mevcut Şifre:</label>
+          <input type="password" id="currentPassword" placeholder="Mevcut şifrenizi girin">
+        </div>
+        <div class="form-group">
+          <label for="newPassword">Yeni Şifre:</label>
+          <input type="password" id="newPassword" placeholder="Yeni şifre">
+        </div>
+        <div class="form-group">
+          <label for="confirmPassword">Yeni Şifre (Tekrar):</label>
+          <input type="password" id="confirmPassword" placeholder="Yeni şifreyi tekrar girin">
+        </div>
+        <p id="settingsError" class="error-message"></p>
+        <p id="settingsSuccess" class="success-message"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="saveSettingsBtn" class="btn btn-primary">Şifreyi Değiştir</button>
+        <button id="cancelSettingsBtn" class="btn btn-secondary">İptal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="crypto.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
+

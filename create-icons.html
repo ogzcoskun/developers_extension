@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Icon Oluşturucu</title>
+</head>
+<body>
+  <h1>MyPassword Extension Icons</h1>
+  <p>Bu sayfayı açtıktan sonra iconlar otomatik olarak oluşturulacak ve indirilecek.</p>
+  
+  <canvas id="icon16" width="16" height="16" style="border: 1px solid #ccc; margin: 10px;"></canvas>
+  <canvas id="icon48" width="48" height="48" style="border: 1px solid #ccc; margin: 10px;"></canvas>
+  <canvas id="icon128" width="128" height="128" style="border: 1px solid #ccc; margin: 10px;"></canvas>
+  
+  <div style="margin: 20px 0;">
+    <button onclick="downloadIcons()">İconları İndir</button>
+  </div>
+
+  <script>
+    function drawIcon(canvas, size) {
+      const ctx = canvas.getContext('2d');
+      
+      // Arka plan
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#667eea');
+      gradient.addColorStop(1, '#764ba2');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+      
+      // Kilit ikonu
+      ctx.fillStyle = 'white';
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = size / 16;
+      
+      // Kilit gövdesi
+      const lockX = size / 2;
+      const lockY = size / 2;
+      const lockWidth = size * 0.4;
+      const lockHeight = size * 0.35;
+      
+      ctx.beginPath();
+      ctx.roundRect(lockX - lockWidth/2, lockY - lockHeight/4, lockWidth, lockHeight, size/16);
+      ctx.fill();
+      
+      // Kilit kemeri
+      ctx.beginPath();
+      ctx.arc(lockX, lockY - lockHeight/2, lockWidth/2, Math.PI, 0, false);
+      ctx.stroke();
+    }
+    
+    async function downloadIcons() {
+      const sizes = [16, 48, 128];
+      
+      for (let i = 0; i < sizes.length; i++) {
+        const size = sizes[i];
+        const canvas = document.getElementById(`icon${size}`);
+        
+        await new Promise((resolve) => {
+          canvas.toBlob(blob => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `icon${size}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            // Her indirme arasında kısa bir gecikme
+            setTimeout(resolve, 300);
+          });
+        });
+      }
+      
+      alert('Tüm iconlar başarıyla indirildi! Lütfen icons klasörüne kopyalayın.');
+    }
+    
+    // Canvas'a roundRect desteği ekle
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function(x, y, width, height, radius) {
+        this.beginPath();
+        this.moveTo(x + radius, y);
+        this.lineTo(x + width - radius, y);
+        this.quadraticCurveTo(x + width, y, x + width, y + radius);
+        this.lineTo(x + width, y + height - radius);
+        this.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        this.lineTo(x + radius, y + height);
+        this.quadraticCurveTo(x, y + height, x, y + height - radius);
+        this.lineTo(x, y + radius);
+        this.quadraticCurveTo(x, y, x + radius, y);
+        this.closePath();
+      };
+    }
+    
+    // Sayfa yüklendiğinde iconları çiz
+    window.onload = () => {
+      drawIcon(document.getElementById('icon16'), 16);
+      drawIcon(document.getElementById('icon48'), 48);
+      drawIcon(document.getElementById('icon128'), 128);
+    };
+  </script>
+</body>
+</html>
+
